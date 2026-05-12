@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seller Management App</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+}
+
+/* LOGIN */
+
+.auth-container{
+    width:350px;
+    background:white;
+    padding:25px;
+    border-radius:10px;
+    margin:50px auto;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+.auth-container h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    width:100%;
+    padding:10px;
+    background:#007bff;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+/* APP */
+
+#app{
+    display:none;
+}
+
+.topbar{
+    background:#007bff;
+    color:white;
+    padding:15px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.menu-btn{
+    font-size:24px;
+    cursor:pointer;
+}
+
+.sidebar{
+    width:250px;
+    background:#222;
+    color:white;
+    height:100vh;
+    position:fixed;
+    left:-250px;
+    top:0;
+    transition:0.3s;
+    padding-top:60px;
+}
+
+.sidebar a{
+    display:block;
+    color:white;
+    padding:15px;
+    text-decoration:none;
+}
+
+.sidebar a:hover{
+    background:#444;
+}
+
+.content{
+    padding:20px;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+    box-shadow:0 0 5px rgba(0,0,0,0.1);
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+table th, table td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+
+table th{
+    background:#007bff;
+    color:white;
+}
+
+.hidden{
+    display:none;
+}
+
+.profile-icon{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    background:white;
+    color:#007bff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+}
+
+.download-btn{
+    background:green;
+}
+
+/* DASHBOARD */
+
+.dashboard-grid{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fit,minmax(220px,1fr));
+
+    gap:20px;
+}
+
+.dashboard-card{
+
+    background:white;
+
+    border-radius:15px;
+
+    padding:25px;
+
+    text-align:center;
+
+    box-shadow:0 4px 10px rgba(0,0,0,0.1);
+
+    transition:0.3s;
+}
+
+.dashboard-card:hover{
+
+    transform:translateY(-5px);
+}
+
+.dashboard-icon{
+
+    font-size:40px;
+
+    margin-bottom:15px;
+}
+
+.dashboard-card h3{
+
+    color:#555;
+
+    margin-bottom:10px;
+}
+
+.dashboard-card h1{
+
+    color:#007bff;
+
+    font-size:35px;
+}
+
+
+</style>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+
+<body>
+
+<!-- SIGNUP -->
+
+<div class="auth-container" id="signupBox">
+
+<h2>Sign Up</h2>
+
+<input type="text" id="signupName" placeholder="Full Name">
+<input type="email" id="signupEmail" placeholder="Email">
+<input type="password" id="signupPassword" placeholder="Password">
+<input type="password" id="signupMPIN" placeholder="4 Digit MPIN">
+
+<button onclick="signup()">Create Account</button>
+
+<p style="margin-top:15px;text-align:center;">
+Already have account?
+<a href="#" onclick="showLogin()">Login</a>
+</p>
+
+</div>
+
+<!-- LOGIN -->
+
+<div class="auth-container hidden" id="loginBox">
+
+<h2>Login</h2>
+
+<input type="email" id="loginEmail" placeholder="Email">
+<input type="password" id="loginPassword" placeholder="Password">
+<input type="password" id="loginMPIN" placeholder="MPIN">
+
+<button onclick="login()">Login</button>
+
+</div>
+
+<!-- APP -->
+
+<div id="app">
+
+<div class="sidebar" id="sidebar">
+
+<a href="#" onclick="showSection('home')">Home</a>
+<a href="#" onclick="showSection('profile')">My Profile</a>
+<a href="#" onclick="showSection('dashboard')">Dashboard</a>
+<a href="#" onclick="showSection('billing')">Billing</a>
+<a href="#" onclick="showSection('inventory')">Inventory</a>
+<a href="#" onclick="showSection('outstock')">Out Of Stock</a>
+<a href="#" onclick="showSection('customers')">Customers</a>
+<a href="#" onclick="showSection('history')">History</a>
+
+</div>
+
+<div class="topbar">
+
+<div class="menu-btn" onclick="toggleMenu()">☰</div>
+
+<h2>Seller App</h2>
+
+<div class="profile-icon" id="profileLetter">A</div>
+
+</div>
+
+<div class="content">
+
+<!-- HOME -->
+
+<div id="home" class="section">
+
+<div class="card" style="text-align:center;">
+
+    <!-- Business Logo -->
+    <img id="homeLogo"
+    src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+    width="100"
+    height="100"
+    style="border-radius:50%; margin-bottom:15px;">
+
+    <!-- Business Name -->
+    <h1 id="homeBusinessName">
+        Your Business Name
+    </h1>
+
+    <!-- Owner Name -->
+    <p style="margin-top:10px;font-size:18px;">
+        Owner:
+        <span id="homeOwnerName">Your Name</span>
+    </p>
+
+    <!-- Phone -->
+    <p style="margin-top:8px;">
+        📞 <span id="homePhone">Phone Number</span>
+    </p>
+
+    <!-- Address -->
+    <p style="margin-top:8px;">
+        📍 <span id="homeAddress">Business Address</span>
+    </p>
+
+    <hr style="margin:20px 0;">
+
+    <h3>Welcome to Seller Management App</h3>
+
+    <p style="margin-top:10px;">
+        Manage stock, billing, invoices,
+        customers and sales easily.
+    </p>
+
+</div>
+
+</div>
+
+<!-- PROFILE -->
+
+<div id="profile" class="section hidden">
+
+<div class="card">
+
+<h2>My Profile</h2>
+
+<input type="text" id="businessName" placeholder="Business Name">
+<input type="text" id="ownerName" placeholder="Owner Name">
+<input type="text" id="phone" placeholder="Phone Number">
+<input type="text" id="address" placeholder="Address">
+<input type="text"
+id="upiID"
+placeholder="Seller UPI ID">
+
+<input type="text"
+id="bankName"
+placeholder="Bank Name">
+
+<input type="text"
+id="accountNumber"
+placeholder="Account Number">
+
+<input type="text"
+id="ifscCode"
+placeholder="IFSC Code">
+<input type="file" id="logoInput" accept="image/*">
+
+<button onclick="saveProfile()">Save Profile</button>
+
+</div>
+
+</div>
+
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="section hidden">
+
+<h2 style="margin-bottom:20px;">
+Dashboard
+</h2>
+
+<div class="dashboard-grid">
+
+<!-- Total Products -->
+<div class="dashboard-card"
+onclick="showSection('inventory')">
+
+    <div class="dashboard-icon">📦</div>
+
+    <h3>Total Products</h3>
+
+    <h1 id="totalProducts">0</h1>
+
+</div>
+
+<!-- Total Sales -->
+<div class="dashboard-card"
+onclick="showSalesData()">
+
+    <div class="dashboard-icon">₹</div>
+
+    <h3>Total Sales</h3>
+
+    <h1>
+        ₹<span id="totalSales">0</span>
+    </h1>
+
+</div>
+
+<!-- Total Invoices -->
+<div class="dashboard-card"
+onclick="showSection('history')">
+
+    <div class="dashboard-icon">🧾</div>
+
+    <h3>Total Invoices</h3>
+
+    <h1 id="totalInvoices">0</h1>
+
+</div>
+
+<!-- Low Stock -->
+<div class="dashboard-card"
+onclick="showSection('outstock')">
+
+    <div class="dashboard-icon">⚠️</div>
+
+    <h3>Low Stock</h3>
+
+    <h1 id="lowStock">0</h1>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- BILLING -->
+
+<div id="billing" class="section hidden">
+
+<div class="card">
+
+<h2>Create Invoice</h2>
+
+<input type="text" id="customerName" placeholder="Customer Name">
+<select id="billProduct">
+    <option value="">Select Product</option>
+</select>
+<input type="number" id="billQty" placeholder="Quantity">
+
+<select id="paymentMethod">
+
+<option value="Cash">
+Cash
+</option>
+
+<option value="Offline UPI">
+Offline UPI
+</option>
+
+<option value="Online Payment">
+Online Payment
+</option>
+
+</select>
+
+<button onclick="createInvoice()">Generate Invoice</button>
+
+<div id="invoiceArea"></div>
+
+</div>
+
+</div>
+
+<!-- INVENTORY -->
+
+<div id="inventory" class="section hidden">
+
+<div class="card">
+
+<h2>Add Product</h2>
+
+<input type="text" id="productName" placeholder="Product Name">
+<input type="number" id="productPrice" placeholder="Price">
+<input type="number" id="productStock" placeholder="Stock">
+
+<button onclick="addProduct()">Add Product</button>
+
+<table>
+
+<thead>
+<tr>
+<th>Product</th>
+<th>Price</th>
+<th>Stock</th>
+</tr>
+</thead>
+
+<tbody id="inventoryTable"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- OUT OF STOCK -->
+
+<div id="outstock" class="section hidden">
+
+<div class="card">
+
+<h2>Out Of Stock</h2>
+
+<div id="outStockList"></div>
+
+</div>
+
+</div>
+
+<!-- CUSTOMERS -->
+
+<div id="customers" class="section hidden">
+
+<div class="card">
+
+<h2>Customer Invoices</h2>
+
+<div id="customerInvoices"></div>
+
+</div>
+
+</div>
+
+<!-- HISTORY -->
+
+<div id="history" class="section hidden">
+
+<div class="card">
+
+<h2>Invoice History</h2>
+
+<div id="historyList"></div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let products = [];
+let invoices = [];
+let totalSales = 0;
+
+function showLogin(){
+    document.getElementById("signupBox").classList.add("hidden");
+    document.getElementById("loginBox").classList.remove("hidden");
+}
+
+function signup(){
+
+    let user = {
+        name: signupName.value,
+        email: signupEmail.value,
+        password: signupPassword.value,
+        mpin: signupMPIN.value
+    };
+
+    localStorage.setItem("user", JSON.stringify(user));
+
+    alert("Account Created");
+    showLogin();
+}
+
+function login(){
+
+    let user = JSON.parse(localStorage.getItem("user"));
+
+    if(
+        loginEmail.value == user.email &&
+        loginPassword.value == user.password &&
+        loginMPIN.value == user.mpin
+    ){
+
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("app").style.display = "block";
+
+        document.getElementById("profileLetter").innerText =
+        user.name.charAt(0).toUpperCase();
+
+    }else{
+        alert("Invalid Details");
+    }
+}
+
+function toggleMenu(){
+
+    let sidebar = document.getElementById("sidebar");
+
+    if(sidebar.style.left == "0px"){
+        sidebar.style.left = "-250px";
+    }else{
+        sidebar.style.left = "0px";
+    }
+}
+
+function showSection(id){
+
+    // Hide all sections
+    document.querySelectorAll(".section")
+    .forEach(section=>{
+
+        section.classList.add("hidden");
+    });
+
+    // Show selected section
+    document.getElementById(id)
+    .classList.remove("hidden");
+
+    // Auto close sidebar
+    document.getElementById("sidebar")
+    .style.left = "-250px";
+
+    // Clear all input fields
+    clearInputs();
+}
+function saveProfile(){
+
+    // Get values
+    let business =
+    document.getElementById("businessName").value;
+
+    let owner =
+    document.getElementById("ownerName").value;
+
+    let phone =
+    document.getElementById("phone").value;
+
+    let address =
+    document.getElementById("address").value;
+
+    // Show text on Home
+    document.getElementById("homeBusinessName")
+    .innerText = business;
+
+    document.getElementById("homeOwnerName")
+    .innerText = owner;
+
+    document.getElementById("homePhone")
+    .innerText = phone;
+
+    document.getElementById("homeAddress")
+    .innerText = address;
+
+    // Logo Upload
+    let file =
+    document.getElementById("logoInput").files[0];
+
+    if(file){
+
+        let reader = new FileReader();
+
+        reader.onload = function(e){
+
+            document.getElementById("homeLogo")
+            .src = e.target.result;
+        };
+
+        reader.readAsDataURL(file);
+    }
+
+    let upi =
+    document.getElementById("upiID").value;
+
+    let bank =
+    document.getElementById("bankName").value;
+
+    let account =
+    document.getElementById("accountNumber").value;
+
+    let ifsc =
+    document.getElementById("ifscCode").value;
+
+    alert("Profile Saved Successfully");
+    localStorage.setItem("sellerUPI", upi);
+
+    localStorage.setItem("sellerBank", bank);
+
+    localStorage.setItem("sellerAccount", account);
+
+    localStorage.setItem("sellerIFSC", ifsc);
+}
+function addProduct(){
+
+    let product = {
+        name: productName.value,
+        price: Number(productPrice.value),
+        stock: Number(productStock.value)
+    };
+
+    products.push(product);
+
+    updateInventory();
+    updateDashboard();
+
+    // Clear inputs after add
+    document.getElementById("productName").value = "";
+
+    document.getElementById("productPrice").value = "";
+
+    document.getElementById("productStock").value = "";
+}
+
+function updateInventory(){
+
+    let table = document.getElementById("inventoryTable");
+    table.innerHTML = "";
+
+    // Product dropdown
+    let productDropdown = document.getElementById("billProduct");
+
+    productDropdown.innerHTML =
+    `<option value="">Select Product</option>`;
+
+    products.forEach(p=>{
+
+        // Inventory table
+        table.innerHTML += `
+        <tr>
+        <td>${p.name}</td>
+        <td>₹${p.price}</td>
+        <td>${p.stock}</td>
+        </tr>
+        `;
+
+        // Dropdown options
+        if(p.stock > 0){
+
+            productDropdown.innerHTML += `
+            <option value="${p.name}">
+            ${p.name} (${p.stock} left)
+            </option>
+            `;
+        }
+    });
+
+    checkOutStock();
+}
+
+function createInvoice(){
+
+    let customer =
+    customerName.value;
+
+    let pname =
+    billProduct.value;
+
+    let qty =
+    Number(billQty.value);
+
+    let payment =
+    paymentMethod.value;
+
+    let product =
+    products.find(p=>p.name == pname);
+
+    if(!product){
+
+        alert("Product not found");
+
+        return;
+    }
+
+    if(product.stock < qty){
+
+        alert("Insufficient Stock");
+
+        return;
+    }
+
+    let total =
+    qty * product.price;
+
+    // ONLINE PAYMENT
+    if(payment == "Online Payment"){
+
+        let upi =
+        localStorage.getItem("sellerUPI");
+
+        if(!upi){
+
+            alert("Seller UPI ID not added");
+
+            return;
+        }
+
+        let upiLink =
+`upi://pay?pa=${upi}&pn=Seller&am=${total}&cu=INR`;
+
+        document.getElementById("invoiceArea")
+        .innerHTML = `
+
+        <div class="card">
+
+        <h2>
+        Scan & Pay
+        </h2>
+
+        <div id="qrcode"
+        style="
+        display:flex;
+        justify-content:center;
+        margin:20px 0;
+        ">
+        </div>
+
+        <h3>
+        Amount :
+        ₹${total}
+        </h3>
+
+        <button onclick="
+        completeOnlinePayment(
+        '${customer}',
+        '${pname}',
+        ${qty},
+        ${total}
+        )">
+
+        Payment Received
+
+        </button>
+
+        </div>
+        `;
+
+        document.getElementById("qrcode")
+        .innerHTML = "";
+
+        new QRCode(
+        document.getElementById("qrcode"),
+        {
+            text: upiLink,
+            width:200,
+            height:200
+        });
+
+        return;
+    }
+
+    // OFFLINE PAYMENT
+    finalizeInvoice(
+    customer,
+    pname,
+    qty,
+    total,
+    payment
+    );
+}
+
+function completeOnlinePayment(
+customer,
+pname,
+qty,
+total
+){
+
+    finalizeInvoice(
+    customer,
+    pname,
+    qty,
+    total,
+    "Online Payment"
+    );
+}
+
+
+function finalizeInvoice(
+customer,
+pname,
+qty,
+total,
+payment
+){
+
+    let product =
+    products.find(p=>p.name == pname);
+
+    product.stock -= qty;
+
+    totalSales += total;
+
+    let invoice = {
+
+        customer,
+        pname,
+        qty,
+        total,
+        payment,
+
+        date:
+        new Date().toLocaleString()
+    };
+
+    invoices.unshift(invoice);
+
+    document.getElementById("invoiceArea")
+    .innerHTML = `
+
+    <div class="card">
+
+    <h2>
+    Invoice Generated
+    </h2>
+
+    <p>
+    Customer :
+    ${customer}
+    </p>
+
+    <p>
+    Product :
+    ${pname}
+    </p>
+
+    <p>
+    Quantity :
+    ${qty}
+    </p>
+
+    <p>
+    Total :
+    ₹${total}
+    </p>
+
+    <p>
+    Payment :
+    ${payment}
+    </p>
+
+    </div>
+    `;
+
+    updateDashboard();
+
+    updateInventory();
+
+    updateHistory();
+
+    updateCustomers();
+}
+
+function updateDashboard(){
+
+    document.getElementById("totalProducts").innerText =
+    products.length;
+
+    document.getElementById("totalSales").innerText =
+    totalSales;
+
+    document.getElementById("totalInvoices").innerText =
+    invoices.length;
+
+    let low = products.filter(p=>p.stock < 5).length;
+
+    document.getElementById("lowStock").innerText = low;
+}
+
+function checkOutStock(){
+
+    let html = "";
+
+    // Low stock products
+    let lowProducts =
+    products.filter(p => p.stock <= 5);
+
+    if(lowProducts.length == 0){
+
+        html = `
+        <div class="card">
+
+        <h3>
+        ✅ No Low Stock Products
+        </h3>
+
+        </div>
+        `;
+
+    }else{
+
+        lowProducts.forEach(p=>{
+
+            let status = "";
+
+            // Stock status
+            if(p.stock == 0){
+
+                status = "❌ Out Of Stock";
+
+            }else if(p.stock <= 2){
+
+                status = "⚠️ Very Low Stock";
+
+            }else{
+
+                status = "🟡 Low Stock";
+            }
+
+            html += `
+
+            <div class="card">
+
+            <h3>${p.name}</h3>
+
+            <p>
+            💰 Price:
+            ₹${p.price}
+            </p>
+
+            <p>
+            📦 Remaining Stock:
+            ${p.stock}
+            </p>
+
+            <p>
+            📢 Status:
+            ${status}
+            </p>
+
+            </div>
+            `;
+        });
+    }
+
+    document.getElementById("outStockList")
+    .innerHTML = html;
+}
+function updateCustomers(){
+
+    let html = "";
+
+    invoices.forEach(i=>{
+
+        html += `
+        <div class="card">
+        <p><b>${i.customer}</b></p>
+        <p>${i.pname}</p>
+        <p>₹${i.total}</p>
+        </div>
+        `;
+    });
+
+    document.getElementById("customerInvoices").innerHTML = html;
+}
+
+function updateHistory(){
+
+    let html = "";
+
+    invoices.forEach((i,index)=>{
+
+        html += `
+        <div class="card">
+        <p>${i.date}</p>
+        <p>${i.customer}</p>
+        <p>${i.pname}</p>
+        <p>₹${i.total}</p>
+
+        <button class="download-btn"
+        onclick="downloadInvoice(${index})">
+        Download Invoice
+        </button>
+
+        </div>
+        `;
+    });
+
+    document.getElementById("historyList").innerHTML = html;
+}
+
+function downloadInvoice(index){
+
+    let i = invoices[index];
+
+    let invoiceHTML = `
+
+    <div id="invoicePDF"
+    style="
+    width:800px;
+    padding:30px;
+    background:white;
+    font-family:Arial;
+    color:black;
+    ">
+
+        <!-- TOP HEADER -->
+
+        <div style="
+        background:#0d2d5c;
+        color:white;
+        padding:15px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        ">
+
+            <h1>TAX INVOICE</h1>
+
+            <div>
+
+                <p>
+                Invoice No :
+                ${index + 1}
+                </p>
+
+                <p>
+                Date :
+                ${i.date}
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- BUSINESS DETAILS -->
+
+        <div style="
+        text-align:center;
+        padding:25px;
+        border:1px solid black;
+        ">
+
+            <h1 id="homeBusinessName">
+            ${document.getElementById("homeBusinessName").innerText}
+            </h1>
+
+            <p>
+            ${document.getElementById("homeAddress").innerText}
+            </p>
+
+            <p>
+            Phone :
+            ${document.getElementById("homePhone").innerText}
+            </p>
+
+        </div>
+
+        <!-- CUSTOMER -->
+
+        <div style="
+        display:flex;
+        border:1px solid black;
+        ">
+
+            <div style="
+            width:50%;
+            padding:15px;
+            border-right:1px solid black;
+            ">
+
+                <h3>Bill To :</h3>
+
+                <p>
+                ${i.customer}
+                </p>
+
+            </div>
+
+            <div style="
+            width:50%;
+            padding:15px;
+            ">
+
+                <p>
+                Payment Mode :
+                ${i.payment}
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- TABLE -->
+
+        <table style="
+        width:100%;
+        border-collapse:collapse;
+        ">
+
+            <tr>
+
+                <th style="border:1px solid black;padding:10px;">
+                Description
+                </th>
+
+                <th style="border:1px solid black;padding:10px;">
+                Qty
+                </th>
+
+                <th style="border:1px solid black;padding:10px;">
+                Rate
+                </th>
+
+                <th style="border:1px solid black;padding:10px;">
+                Amount
+                </th>
+
+            </tr>
+
+            <tr>
+
+                <td style="border:1px solid black;padding:10px;">
+                ${i.pname}
+                </td>
+
+                <td style="border:1px solid black;padding:10px;">
+                ${i.qty}
+                </td>
+
+                <td style="border:1px solid black;padding:10px;">
+                ₹${i.total / i.qty}
+                </td>
+
+                <td style="border:1px solid black;padding:10px;">
+                ₹${i.total}
+                </td>
+
+            </tr>
+
+        </table>
+
+        <!-- TOTAL -->
+
+        <div style="
+        margin-top:20px;
+        text-align:right;
+        ">
+
+            <h2>
+            Grand Total :
+            ₹${i.total}
+            </h2>
+
+        </div>
+
+        <!-- SIGN -->
+
+        <div style="
+        margin-top:80px;
+        text-align:right;
+        ">
+
+            <h3>
+            Authorised Signature
+            </h3>
+
+        </div>
+
+    </div>
+    `;
+
+    let element =
+    document.createElement("div");
+
+    element.innerHTML = invoiceHTML;
+
+    html2pdf()
+    .from(element)
+    .save("Invoice.pdf");
+}
+
+
+function showSalesData(){
+
+    // Hide all sections
+    document.querySelectorAll(".section")
+    .forEach(section=>{
+
+        section.classList.add("hidden");
+    });
+
+    // Show sales section
+    document.getElementById("salesData")
+    .classList.remove("hidden");
+
+    // Auto close menu
+    document.getElementById("sidebar")
+    .style.left = "-250px";
+
+    let html = "";
+
+    if(invoices.length == 0){
+
+        html = "<p>No sales yet</p>";
+
+    }else{
+
+        invoices.forEach(i=>{
+
+            html += `
+            <div class="card">
+
+            <p><b>Customer:</b>
+            ${i.customer}</p>
+
+            <p><b>Product:</b>
+            ${i.pname}</p>
+
+            <p><b>Total:</b>
+            ₹${i.total}</p>
+
+            <p><b>Date:</b>
+            ${i.date}</p>
+
+            </div>
+            `;
+        });
+    }
+
+    document.getElementById("salesList")
+    .innerHTML = html;
+}
+
+
+function clearInputs(){
+
+    // Clear all input fields
+    document.querySelectorAll("input").forEach(input=>{
+
+        // Don't clear login/signup details
+        if(
+            input.id != "loginEmail" &&
+            input.id != "loginPassword" &&
+            input.id != "loginMPIN" &&
+            input.id != "signupName" &&
+            input.id != "signupEmail" &&
+            input.id != "signupPassword" &&
+            input.id != "signupMPIN"
+        ){
+
+            input.value = "";
+        }
+    });
+
+    // Clear all select fields
+    document.querySelectorAll("select").forEach(select=>{
+
+        select.selectedIndex = 0;
+    });
+}
+
+
+</script>
+
+</body>
+</html>
